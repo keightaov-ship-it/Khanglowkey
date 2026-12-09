@@ -1,0 +1,179 @@
+ 
+-- KHANG LOWKEY v1.0
+-- LocalScript trong StarterPlayerScripts
+-- Dùng trong Roblox Studio của game thử nghiệm.
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "KhangLowkey"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(340, 390)
+frame.Position = UDim2.new(0.5, -170, 0.5, -195)
+frame.BackgroundColor3 = Color3.fromRGB(22, 22, 29)
+frame.Parent = gui
+
+Instance.new("UICorner", frame).CornerRadius =
+    UDim.new(0, 12)
+
+local function label(parent, text, size, pos)
+    local obj = Instance.new("TextLabel")
+    obj.Size = size
+    obj.Position = pos
+    obj.BackgroundTransparency = 1
+    obj.Text = text
+    obj.TextColor3 = Color3.new(1,1,1)
+    obj.TextSize = 15
+    obj.Font = Enum.Font.GothamBold
+    obj.Parent = parent
+    return obj
+end
+
+label(frame, "KHANG LOWKEY", UDim2.new(1,0,0,45),
+    UDim2.fromOffset(0,0))
+
+local content = Instance.new("Frame")
+content.Position = UDim2.fromOffset(105,55)
+content.Size = UDim2.new(1,-115,1,-65)
+content.BackgroundTransparency = 1
+content.Parent = frame
+
+local pages = {}
+
+local function newPage(name)
+    local page = Instance.new("Frame")
+    page.Name = name
+    page.Size = UDim2.fromScale(1,1)
+    page.BackgroundTransparency = 1
+    page.Visible = false
+    page.Parent = content
+    pages[name] = page
+    return page
+end
+
+local function button(parent, text, y, callback)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1,-5,0,34)
+    b.Position = UDim2.fromOffset(0,y)
+    b.BackgroundColor3 = Color3.fromRGB(65,45,100)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Text = text
+    b.TextSize = 13
+    b.Font = Enum.Font.GothamBold
+    b.Parent = parent
+    Instance.new("UICorner",b).CornerRadius =
+        UDim.new(0,7)
+    b.MouseButton1Click:Connect(callback)
+    return b
+end
+
+local home = newPage("Trang chủ")
+label(home, "GIỚI THIỆU", UDim2.new(1,0,0,35),
+    UDim2.fromOffset(0,5))
+label(home, "Người tạo: Khang Lowkey\nPhiên bản: 1.0\nTrò chơi: DOORS",
+    UDim2.new(1,0,0,100), UDim2.fromOffset(0,55))
+
+local movement = newPage("Chức năng")
+label(movement, "CHỨC NĂNG NHÂN VẬT",
+    UDim2.new(1,0,0,30), UDim2.fromOffset(0,0))
+
+local speed = 16
+local speedOn = false
+local infiniteJump = false
+local jumpOn = false
+
+local speedLabel = label(movement, "Tốc độ: 16",
+    UDim2.new(1,0,0,30), UDim2.fromOffset(0,35))
+
+local slider = Instance.new("TextBox")
+slider.Size = UDim2.new(1,-5,0,35)
+slider.Position = UDim2.fromOffset(0,70)
+slider.Text = "16"
+slider.PlaceholderText = "Nhập tốc độ 1-100"
+slider.Parent = movement
+
+local function applySpeed()
+    local character = player.Character
+    local humanoid = character and
+        character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.WalkSpeed = speedOn and speed or 16
+    end
+end
+
+slider.FocusLost:Connect(function()
+    speed = math.clamp(
+        tonumber(slider.Text) or 16, 1, 100)
+    slider.Text = tostring(speed)
+    speedLabel.Text = "Tốc độ: " .. speed
+    applySpeed()
+end)
+
+button(movement, "BẬT / TẮT SPEED", 115, function()
+    speedOn = not speedOn
+    applySpeed()
+end)
+
+button(movement, "MỞ KHÓA NHẢY", 155, function()
+    jumpOn = not jumpOn
+    local h = player.Character and
+        player.Character:FindFirstChildOfClass("Humanoid")
+    if h then
+        h:SetStateEnabled(
+            Enum.HumanoidStateType.Jumping, jumpOn)
+    end
+end)
+
+button(movement, "NHẢY VÔ HẠN", 195, function()
+    infiniteJump = not infiniteJump
+end)
+
+UIS.JumpRequest:Connect(function()
+    if infiniteJump then
+        local h = player.Character and
+            player.Character:FindFirstChildOfClass("Humanoid")
+        if h then
+            h:ChangeState(
+                Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+local esp = newPage("ESP")
+label(esp, "ESP - HOTEL / THE MINES",
+    UDim2.new(1,0,0,35), UDim2.fromOffset(0,0))
+label(esp, "Trang thử nghiệm.\nChưa kết nối phát hiện thực thể.",
+    UDim2.new(1,0,0,100), UDim2.fromOffset(0,45))
+
+local anti = newPage("ANTI")
+label(anti, "ANTI - THỰC THỂ",
+    UDim2.new(1,0,0,35), UDim2.fromOffset(0,0))
+label(anti, "Chưa kết nối hệ thống chống sát thương.\nCần lập trình phía máy chủ trong game thử nghiệm.",
+    UDim2.new(1,0,0,100), UDim2.fromOffset(0,45))
+
+local settings = newPage("Cài đặt")
+label(settings, "CÀI ĐẶT MENU",
+    UDim2.new(1,0,0,35), UDim2.fromOffset(0,0))
+
+local names = {"Trang chủ","Chức năng","ESP","ANTI","Cài đặt"}
+
+for i,name in ipairs(names) do
+    button(frame, name, 50 + (i-1)*42, function()
+        for _,page in pairs(pages) do
+            page.Visible = false
+        end
+        pages[name].Visible = true
+    end)
+end
+
+pages["Trang chủ"].Visible = true
+
+player.CharacterAdded:Connect(function()
+    task.wait(0.5)
+    applySpeed()
+end)
